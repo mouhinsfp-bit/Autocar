@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AutoCare DZ - Suivi & Entretien Véhicules</title>
+  <style>
+    :root {
+      --bg-primary: #090d16;
+      --bg-secondary: #111827;
+      --bg-card: #161f32;
+      --bg-card-hover: #1c273f;
+      --border-color: #24324d;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --border-color: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.1);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.1);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.1);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; padding-bottom: 48px; transition: background 0.25s, color 0.25s; }
+
+    header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand span { font-size: 11px; color: var(--text-secondary); display: block; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    button {
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s;
+    }
+    button:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-hover); }
+    button.success-btn { background: var(--success-soft); color: var(--success); border-color: rgba(16, 185, 129, 0.3); }
+    button.danger-btn { background: var(--danger-soft); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); }
+    button.sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    .container { max-width: 1020px; margin: 0 auto; padding: 18px 16px; }
+
+    /* Global Alerts Banner */
+    .alerts-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: none;
+    }
+    .alerts-box.has-alerts { display: block; border-left: 4px solid var(--warning); }
+    .alerts-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--warning); display: flex; align-items: center; gap: 6px; }
+    .alert-items { display: flex; flex-wrap: wrap; gap: 8px; }
+    .alert-pill {
+      font-size: 12px; padding: 5px 10px; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .alert-pill.danger { background: var(--danger-soft); color: var(--danger); }
+    .alert-pill.warning { background: var(--warning-soft); color: var(--warning); }
+
+    /* Vehicle Tabs */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .car-tab {
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      white-space: nowrap;
+      font-weight: 700;
+      font-size: 14px;
+      position: relative;
+    }
+    .car-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+    }
+    .tab-dot {
+      width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-left: 6px;
+    }
+
+    /* Hero Vehicle Card */
+    .hero-card {
+      background: linear-gradient(145deg, var(--bg-card), var(--bg-secondary));
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 720px) { .hero-card { grid-template-columns: 1fr; } }
+
+    .car-header-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .car-name { font-size: 24px; font-weight: 800; }
+
+    /* Algerian Plate */
+    .dz-plate {
+      display: inline-flex;
+      align-items: center;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 2px solid #0f172a;
+      border-radius: 7px;
+      padding: 3px 10px;
+      font-family: 'Courier New', monospace;
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 1px;
+      gap: 8px;
+    }
+    .dz-plate-badge {
+      background: #16a34a;
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: sans-serif;
+    }
+    .wilaya-tag { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+
+    .odometer-panel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      background: var(--bg-primary);
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+    .odo-label { font-size: 12px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
+    .odo-value { font-size: 22px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+    /* Health Ring */
+    .health-box { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 120px; }
+    .ring-wrap { position: relative; width: 96px; height: 96px; display: grid; place-items: center; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 96px; height: 96px; }
+    .ring-text { position: absolute; font-size: 20px; font-weight: 800; }
+    .health-label { font-size: 12px; color: var(--text-secondary); margin-top: 6px; font-weight: 600; }
+
+    /* Maintenance Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+
+    .m-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      border-top: 4px solid var(--success);
+    }
+    .m-card.warning { border-top-color: var(--warning); }
+    .m-card.danger { border-top-color: var(--danger); }
+
+    .m-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .m-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .m-sub { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--success-soft); color: var(--success); }
+    .badge.warning { background: var(--warning-soft); color: var(--warning); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); }
+
+    .m-main-stat { font-size: 22px; font-weight: 800; margin: 4px 0; }
+    .m-details { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+    .progress-bg {
+      width: 100%; height: 9px; background: var(--bg-primary); border-radius: 99px; overflow: hidden; margin-top: 8px;
+    }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; background: var(--success); }
+    .progress-fill.warning { background: var(--warning); }
+    .progress-fill.danger { background: var(--danger); }
+
+    .m-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-color); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7);
+      display: none; place-items: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--bg-secondary); border: 1px solid var(--border-color);
+      border-radius: 18px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; padding: 22px;
+    }
+    .modal h2 { font-size: 18px; margin-bottom: 16px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    input {
+      background: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-primary);
+      padding: 10px 12px; border-radius: 10px; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+    .empty-state {
+      text-align: center; padding: 60px 20px; background: var(--bg-card);
+      border-radius: 18px; border: 1px dashed var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🚗</div>
+    <div>
+      <h1>AutoCare DZ</h1>
+      <span>Suivi Contrôle, Assurance, Vidange & Chaîne</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button onclick="toggleTheme()" id="themeBtn">☀️ Clair</button>
+    <button onclick="exportBackup()">💾 Sauvegarde</button>
+    <button onclick="document.getElementById('importInput').click()">📂 Restaurer</button>
+    <input type="file" id="importInput" accept=".json" style="display:none" onchange="importBackup(event)" />
+    <button class="primary" onclick="openCarModal()">+ Ajouter véhicule</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="alertsBox" class="alerts-box">
+    <div class="alerts-title">⚠️ Alertes & Échéances proches (Tous véhicules)</div>
+    <div id="alertItems" class="alert-items"></div>
+  </div>
+
+  <div id="tabsBar" class="tabs-bar"></div>
+  <div id="mainContent"></div>
+</div>
+
+<!-- Add / Edit Vehicle Modal -->
+<div id="carModal" class="modal-backdrop">
+  <div class="modal">
+    <h2 id="modalTitle">Ajouter un véhicule</h2>
+    <form id="carForm" onsubmit="saveCar(event)">
+      <input type="hidden" id="editCarId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Modèle / Marque *</label>
+          <input type="text" id="fName" placeholder="Ex: Golf 7, Symbol, Ibiza..." required />
+        </div>
+        <div class="form-group">
+          <label>Matricule (Immatriculation)</label>
+          <input type="text" id="fPlate" placeholder="Ex: 01234-118-16" />
+        </div>
+        <div class="form-group full">
+          <label>Kilométrage actuel (km) *</label>
+          <input type="number" id="fKm" placeholder="Ex: 145000" required min="0" />
+        </div>
+        <div class="form-group">
+          <label>Fin Contrôle Technique *</label>
+          <input type="date" id="fCtDate" required />
+        </div>
+        <div class="form-group">
+          <label>Fin Assurance *</label>
+          <input type="date" id="fAssurDate" required />
+        </div>
+        <div class="form-group">
+          <label>Km dernière Vidange *</label>
+          <input type="number" id="fVidangeLast" placeholder="Ex: 140000" required min="0" />
+        </div>
+        <div class="form-group">
+          <label>Intervalle Vidange (km) *</label>
+          <input type="number" id="fVidangeInt" value="10000" required min="1000" />
+        </div>
+        <div class="form-group">
+          <label>Km dernière Chaîne Dist. *</label>
+          <input type="number" id="fChaineLast" placeholder="Ex: 120000" required min="0" />
+        </div>
+        <div class="form-group">
+          <label>Intervalle Chaîne (km) *</label>
+          <input type="number" id="fChaineInt" value="60000" required min="5000" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeCarModal()">Annuler</button>
+        <button type="submit" class="primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  const WILAYAS = {
+    "01":"Adrar","02":"Chlef","03":"Laghouat","04":"Oum El Bouaghi","05":"Batna","06":"Béjaïa","07":"Biskra","08":"Béchar",
+    "09":"Blida","10":"Bouira","11":"Tamanrasset","12":"Tébessa","13":"Tlemcen","14":"Tiaret","15":"Tizi Ouzou","16":"Alger",
+    "17":"Djelfa","18":"Jijel","19":"Sétif","20":"Saïda","21":"Skikda","22":"Sidi Bel Abbès","23":"Annaba","24":"Guelma",
+    "25":"Constantine","26":"Médéa","27":"Mostaganem","28":"M'Sila","29":"Mascara","30":"Ouargla","31":"Oran","32":"El Bayadh",
+    "33":"Illizi","34":"Bordj Bou Arréridj","35":"Boumerdès","36":"El Tarf","37":"Tindouf","38":"Tissemsilt","39":"El Oued",
+    "40":"Khenchela","41":"Souk Ahras","42":"Tipaza","43":"Mila","44":"Aïn Defla","45":"Naâma","46":"Aïn Témouchent",
+    "47":"Ghardaïa","48":"Relizane","49":"Timimoun","50":"Bordj Badji Mokhtar","51":"Ouled Djellal","52":"Béni Abbès",
+    "53":"In Salah","54":"In Guezzam","55":"Touggourt","56":"Djanet","57":"El M'Ghair","58":"El Meniaa"
+  };
+
+  let state = {
+    cars: [],
+    selectedId: null,
+    theme: 'dark'
+  };
+
+  function init() {
+    const saved = localStorage.getItem('autocare_dz_v2');
+    if (saved) {
+      state = JSON.parse(saved);
+    } else {
+      const today = new Date();
+      const plusDays = (d) => {
+        const dt = new Date(today);
+        dt.setDate(dt.getDate() + d);
+        return dt.toISOString().split('T')[0];
+      };
+      state.cars = [
+        {
+          id: 'car_' + Date.now(),
+          name: 'Volkswagen Golf 7',
+          plate: '04582-117-16',
+          km: 148500,
+          ctDate: plusDays(22),
+          assurDate: plusDays(115),
+          vidangeLast: 140000,
+          vidangeInt: 10000,
+          chaineLast: 120000,
+          chaineInt: 60000
+        }
+      ];
+      state.selectedId = state.cars[0].id;
+      saveState();
+    }
+    applyTheme();
+    render();
+  }
+
+  function saveState() {
+    localStorage.setItem('autocare_dz_v2', JSON.stringify(state));
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+    document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️ Clair' : '🌙 Sombre';
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    saveState();
+    applyTheme();
+  }
+
+  function daysUntil(dateStr) {
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const target = new Date(dateStr + 'T00:00:00');
+    return Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+  }
+
+  function formatDateFR(dateStr) {
+    if (!dateStr) return '-';
+    const [y, m, d] = dateStr.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function getWilayaFromPlate(plate) {
+    if (!plate) return '';
+    const parts = plate.trim().split(/[-\s/]+/);
+    const code = parts[parts.length - 1]?.padStart(2, '0');
+    return WILAYAS[code] ? `${code} - ${WILAYAS[code]}` : '';
+  }
+
+  function analyzeCar(car) {
+    const ctDays = daysUntil(car.ctDate);
+    const ctStatus = ctDays <= 7 ? 'danger' : ctDays <= 30 ? 'warning' : 'ok';
+
+    const assurDays = daysUntil(car.assurDate);
+    const assurStatus = assurDays <= 7 ? 'danger' : assurDays <= 30 ? 'warning' : 'ok';
+
+    const vidangeNext = Number(car.vidangeLast) + Number(car.vidangeInt);
+    const vidangeRem = vidangeNext - Number(car.km);
+    const vidangePct = Math.min(100, Math.max(0, ((car.km - car.vidangeLast) / car.vidangeInt) * 100));
+    const vidangeStatus = vidangeRem <= 500 ? 'danger' : vidangeRem <= 1500 ? 'warning' : 'ok';
+
+    const chaineNext = Number(car.chaineLast) + Number(car.chaineInt);
+    const chaineRem = chaineNext - Number(car.km);
+    const chainePct = Math.min(100, Math.max(0, ((car.km - car.chaineLast) / car.chaineInt) * 100));
+    const chaineStatus = chaineRem <= 2000 ? 'danger' : chaineRem <= 6000 ? 'warning' : 'ok';
+
+    const scores = { ok: 100, warning: 60, danger: 20 };
+    const health = Math.round((scores[ctStatus] + scores[assurStatus] + scores[vidangeStatus] + scores[chaineStatus]) / 4);
+
+    const worst = [ctStatus, assurStatus, vidangeStatus, chaineStatus].includes('danger')
+      ? 'danger'
+      : [ctStatus, assurStatus, vidangeStatus, chaineStatus].includes('warning')
+      ? 'warning'
+      : 'ok';
+
+    return {
+      ct: { days: ctDays, status: ctStatus },
+      assur: { days: assurDays, status: assurStatus },
+      vidange: { next: vidangeNext, rem: vidangeRem, pct: vidangePct, status: vidangeStatus },
+      chaine: { next: chaineNext, rem: chaineRem, pct: chainePct, status: chaineStatus },
+      health,
+      worst
+    };
+  }
+
+  function render() {
+    renderAlerts();
+    renderTabs();
+    renderMain();
+  }
+
+  function renderAlerts() {
+    const box = document.getElementById('alertsBox');
+    const container = document.getElementById('alertItems');
+    const items = [];
+
+    state.cars.forEach(car => {
+      const a = analyzeCar(car);
+      if (a.ct.status !== 'ok') items.push({ carId: car.id, level: a.ct.status, text: `${car.name}: Contrôle Tech. (${a.ct.days < 0 ? 'Expiré' : a.ct.days + ' j'})` });
+      if (a.assur.status !== 'ok') items.push({ carId: car.id, level: a.assur.status, text: `${car.name}: Assurance (${a.assur.days < 0 ? 'Expirée' : a.assur.days + ' j'})` });
+      if (a.vidange.status !== 'ok') items.push({ carId: car.id, level: a.vidange.status, text: `${car.name}: Vidange (${a.vidange.rem <= 0 ? 'Dépassée' : a.vidange.rem.toLocaleString() + ' km'})` });
+      if (a.chaine.status !== 'ok') items.push({ carId: car.id, level: a.chaine.status, text: `${car.name}: Chaîne (${a.chaine.rem <= 0 ? 'À changer' : a.chaine.rem.toLocaleString() + ' km'})` });
+    });
+
+    if (items.length === 0) {
+      box.classList.remove('has-alerts');
+      return;
+    }
+    box.classList.add('has-alerts');
+    container.innerHTML = items.map(i => `
+      <span class="alert-pill ${i.level}" onclick="selectCar('${i.carId}')">${i.text}</span>
+    `).join('');
+  }
+
+  function renderTabs() {
+    const bar = document.getElementById('tabsBar');
+    if (state.cars.length === 0) {
+      bar.innerHTML = '';
+      return;
+    }
+    if (!state.cars.some(c => c.id 
